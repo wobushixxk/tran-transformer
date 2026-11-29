@@ -1,0 +1,1281 @@
+{
+  "config": {
+    "data_dir": "C:\\Users\\OS\\Desktop\\chat_logs\\router_dataset",
+    "library": 240,
+    "train": 200,
+    "val": 165,
+    "clusters": 6,
+    "steps": 1500,
+    "lr": 0.003,
+    "weight_decay": 0.0001,
+    "seeds": 2,
+    "device": "cuda",
+    "torch": "2.11.0+cu128"
+  },
+  "label_modes": {
+    "soft": {
+      "bge_baseline": {
+        "kl": 3.489365,
+        "hit1": 0.921212,
+        "hit3": 0.993939,
+        "mrr": 0.955051,
+        "scale": 16.0
+      },
+      "bge_baseline_train": {
+        "kl": 3.297129,
+        "hit1": 0.95,
+        "hit3": 0.995,
+        "mrr": 0.971667
+      },
+      "stats": {
+        "memories": 240,
+        "distinct_memories_total": 1882,
+        "cluster_pool": 480,
+        "n_clusters_in_library": 12,
+        "queries_with_candidates": 659,
+        "queries_with_positive": 301,
+        "queries_with_pos_and_neg": 282,
+        "embed_dim": 1024,
+        "n_train": 200,
+        "n_val": 165,
+        "skipped_queries": 148,
+        "label_mode": "soft",
+        "teacher_entropy_raw": 1.988,
+        "teacher_entropy_mean": 0.8547,
+        "nonzero_per_row": 2.94
+      },
+      "runs": [
+        {
+          "name": "Legacy 单层双塔",
+          "params": 590592,
+          "val_kl": 5.0903215,
+          "val_hit1": 0.36365,
+          "val_hit3": 0.9333,
+          "val_mrr": 0.631,
+          "train_kl": 0.11173649999999999,
+          "train_hit1": 0.9524999999999999,
+          "init_val_kl": 4.6343475000000005,
+          "best_val_kl": 4.6343475000000005,
+          "best_val_hit1": 0.4,
+          "ms_per_step": 1.85,
+          "best_step": 0,
+          "steps_to_half": 1500,
+          "elapsed_sec": 2.77,
+          "curve": [
+            {
+              "step": 0,
+              "train_kl": null,
+              "val_kl": 4.638066,
+              "val_hit1": 0.3333,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 100,
+              "train_kl": 0.206969,
+              "val_kl": 5.36183,
+              "val_hit1": 0.4364,
+              "val_hit3": 0.9515
+            },
+            {
+              "step": 200,
+              "train_kl": 0.148267,
+              "val_kl": 5.327477,
+              "val_hit1": 0.4061,
+              "val_hit3": 0.9576
+            },
+            {
+              "step": 300,
+              "train_kl": 0.135851,
+              "val_kl": 5.273052,
+              "val_hit1": 0.4242,
+              "val_hit3": 0.9455
+            },
+            {
+              "step": 400,
+              "train_kl": 0.128299,
+              "val_kl": 5.199111,
+              "val_hit1": 0.4303,
+              "val_hit3": 0.9455
+            },
+            {
+              "step": 500,
+              "train_kl": 0.124328,
+              "val_kl": 5.155583,
+              "val_hit1": 0.4424,
+              "val_hit3": 0.9394
+            },
+            {
+              "step": 600,
+              "train_kl": 0.121365,
+              "val_kl": 5.155444,
+              "val_hit1": 0.4242,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 700,
+              "train_kl": 0.120012,
+              "val_kl": 5.132579,
+              "val_hit1": 0.4061,
+              "val_hit3": 0.9273
+            },
+            {
+              "step": 800,
+              "train_kl": 0.116553,
+              "val_kl": 5.126984,
+              "val_hit1": 0.4121,
+              "val_hit3": 0.9394
+            },
+            {
+              "step": 900,
+              "train_kl": 0.119557,
+              "val_kl": 5.113257,
+              "val_hit1": 0.3818,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 1000,
+              "train_kl": 0.11535,
+              "val_kl": 5.113876,
+              "val_hit1": 0.3758,
+              "val_hit3": 0.9455
+            },
+            {
+              "step": 1100,
+              "train_kl": 0.114356,
+              "val_kl": 5.103357,
+              "val_hit1": 0.3879,
+              "val_hit3": 0.9394
+            },
+            {
+              "step": 1200,
+              "train_kl": 0.112863,
+              "val_kl": 5.118114,
+              "val_hit1": 0.3394,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 1300,
+              "train_kl": 0.112498,
+              "val_kl": 5.111488,
+              "val_hit1": 0.3576,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 1400,
+              "train_kl": 0.112897,
+              "val_kl": 5.1118,
+              "val_hit1": 0.3455,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 1500,
+              "train_kl": 0.112112,
+              "val_kl": 5.099985,
+              "val_hit1": 0.3455,
+              "val_hit3": 0.9333
+            }
+          ],
+          "overfit_gap": 4.9786
+        },
+        {
+          "name": "V6 微专家 MoE",
+          "params": 4996872,
+          "val_kl": 5.1801414999999995,
+          "val_hit1": 0.4242,
+          "val_hit3": 0.93635,
+          "val_mrr": 0.6654,
+          "train_kl": 0.110457,
+          "train_hit1": 0.935,
+          "init_val_kl": 4.699199999999999,
+          "best_val_kl": 4.699199999999999,
+          "best_val_hit1": 0.34850000000000003,
+          "ms_per_step": 6.085,
+          "best_step": 0,
+          "steps_to_half": 1500,
+          "elapsed_sec": 9.125,
+          "curve": [
+            {
+              "step": 0,
+              "train_kl": null,
+              "val_kl": 4.697747,
+              "val_hit1": 0.3758,
+              "val_hit3": 0.9273
+            },
+            {
+              "step": 100,
+              "train_kl": 0.298303,
+              "val_kl": 5.565654,
+              "val_hit1": 0.5091,
+              "val_hit3": 0.9636
+            },
+            {
+              "step": 200,
+              "train_kl": 0.150604,
+              "val_kl": 5.46623,
+              "val_hit1": 0.4061,
+              "val_hit3": 0.9515
+            },
+            {
+              "step": 300,
+              "train_kl": 0.128424,
+              "val_kl": 5.360855,
+              "val_hit1": 0.4182,
+              "val_hit3": 0.9455
+            },
+            {
+              "step": 400,
+              "train_kl": 0.120318,
+              "val_kl": 5.296336,
+              "val_hit1": 0.4,
+              "val_hit3": 0.9394
+            },
+            {
+              "step": 500,
+              "train_kl": 0.118052,
+              "val_kl": 5.24107,
+              "val_hit1": 0.4061,
+              "val_hit3": 0.9515
+            },
+            {
+              "step": 600,
+              "train_kl": 0.113976,
+              "val_kl": 5.218204,
+              "val_hit1": 0.4061,
+              "val_hit3": 0.9394
+            },
+            {
+              "step": 700,
+              "train_kl": 0.113303,
+              "val_kl": 5.191136,
+              "val_hit1": 0.4,
+              "val_hit3": 0.9394
+            },
+            {
+              "step": 800,
+              "train_kl": 0.111637,
+              "val_kl": 5.19232,
+              "val_hit1": 0.4061,
+              "val_hit3": 0.9394
+            },
+            {
+              "step": 900,
+              "train_kl": 0.110946,
+              "val_kl": 5.183099,
+              "val_hit1": 0.4182,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 1000,
+              "train_kl": 0.111081,
+              "val_kl": 5.187382,
+              "val_hit1": 0.4121,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 1100,
+              "train_kl": 0.110928,
+              "val_kl": 5.191875,
+              "val_hit1": 0.4242,
+              "val_hit3": 0.9333
+            },
+            {
+              "step": 1200,
+              "train_kl": 0.110761,
+              "val_kl": 5.18878,
+              "val_hit1": 0.4242,
+              "val_hit3": 0.9212
+            },
+            {
+              "step": 1300,
+              "train_kl": 0.111197,
+              "val_kl": 5.186893,
+              "val_hit1": 0.4303,
+              "val_hit3": 0.9212
+            },
+            {
+              "step": 1400,
+              "train_kl": 0.111097,
+              "val_kl": 5.199565,
+              "val_hit1": 0.4303,
+              "val_hit3": 0.9212
+            },
+            {
+              "step": 1500,
+              "train_kl": 0.110597,
+              "val_kl": 5.195121,
+              "val_hit1": 0.4242,
+              "val_hit3": 0.9212
+            }
+          ],
+          "overfit_gap": 5.0697
+        }
+      ],
+      "verdict": "MoE 不值得：8.5× 参数换来 hit@1 +6.1pp / KL +1.8%；相对 BGE 基线 hit@1=0.921 为 -55.8pp —— 都没打赢 BGE，问题在标签与样本量而非架构；单步耗时 3.3×；但两者 best@=0 —— 验证集最优都停在「不训练」，说明训练让 val_KL 从 4.634 变差到 5.090，200 条真实样本学不出可泛化的映射",
+      "residual_runs": [
+        {
+          "name": "残差 + 单层",
+          "params": 590593,
+          "val_kl": 5.1457485,
+          "val_hit1": 0.4818,
+          "val_hit3": 0.9515,
+          "val_mrr": 0.7096,
+          "train_kl": 0.016378999999999998,
+          "init_val_kl": 4.083316,
+          "best_val_kl": 4.083316,
+          "best_val_hit1": 0.9212,
+          "best_step": 0,
+          "ms_per_step": 2.04,
+          "curve": [
+            {
+              "step": 0,
+              "train_kl": null,
+              "val_kl": 4.083316,
+              "val_hit1": 0.9212,
+              "val_hit3": 0.9939
+            },
+            {
+              "step": 100,
+              "train_kl": 2.051058,
+              "val_kl": 4.197703,
+              "val_hit1": 0.7152,
+              "val_hit3": 0.9879
+            },
+            {
+              "step": 200,
+              "train_kl": 0.752168,
+              "val_kl": 4.401883,
+              "val_hit1": 0.6121,
+              "val_hit3": 0.9818
+            },
+            {
+              "step": 300,
+              "train_kl": 0.329724,
+              "val_kl": 4.57408,
+              "val_hit1": 0.5636,
+              "val_hit3": 0.9879
+            },
+            {
+              "step": 400,
+              "train_kl": 0.185034,
+              "val_kl": 4.664879,
+              "val_hit1": 0.5394,
+              "val_hit3": 0.9939
+            },
+            {
+              "step": 500,
+              "train_kl": 0.117519,
+              "val_kl": 4.731088,
+              "val_hit1": 0.5212,
+              "val_hit3": 0.9879
+            },
+            {
+              "step": 600,
+              "train_kl": 0.084269,
+              "val_kl": 4.779114,
+              "val_hit1": 0.5394,
+              "val_hit3": 0.9818
+            },
+            {
+              "step": 700,
+              "train_kl": 0.065804,
+              "val_kl": 4.825751,
+              "val_hit1": 0.5333,
+              "val_hit3": 0.9697
+            },
+            {
+              "step": 800,
+              "train_kl": 0.049556,
+              "val_kl": 4.875703,
+              "val_hit1": 0.5152,
+              "val_hit3": 0.9576
+            },
+            {
+              "step": 900,
+              "train_kl": 0.040225,
+              "val_kl": 4.928709,
+              "val_hit1": 0.5152,
+              "val_hit3": 0.9576
+            },
+            {
+              "step": 1000,
+              "train_kl": 0.034564,
+              "val_kl": 4.972465,
+              "val_hit1": 0.5152,
+              "val_hit3": 0.9515
+            },
+            {
+              "step": 1100,
+              "train_kl": 0.02934,
+              "val_kl": 4.998172,
+              "val_hit1": 0.4909,
+              "val_hit3": 0.9515
+            },
+            {
+              "step": 1200,
+              "train_kl": 0.024935,
+              "val_kl": 5.028578,
+              "val_hit1": 0.497,
+              "val_hit3": 0.9515
+            },
+            {
+              "step": 1300,
+              "train_kl": 0.025669,
+              "val_kl": 5.058975,
+              "val_hit1": 0.4667,
+              "val_hit3": 0.9636
+            },
+            {
+              "step": 1400,
+              "train_kl": 0.018699,
+              "val_kl": 5.0969,
+              "val_hit1": 0.4727,
+              "val_hit3": 0.9515
+            },
+            {
+              "step": 1500,
+              "train_kl": 0.01608,
+              "val_kl": 5.135915,
+              "val_hit1": 0.4727,
+              "val_hit3": 0.9515
+            }
+          ]
+        },
+        {
+          "name": "残差 + MoE",
+          "params": 4996873,
+          "val_kl": 5.65621,
+          "val_hit1": 0.5182,
+          "val_hit3": 0.97575,
+          "val_mrr": 0.7316499999999999,
+          "train_kl": 0.0155415,
+          "init_val_kl": 4.083316,
+          "best_val_kl": 4.083316,
+          "best_val_hit1": 0.9212,
+          "best_step": 0,
+          "ms_per_step": 6.71,
+          "curve": [
+            {
+              "step": 0,
+              "train_kl": null,
+              "val_kl": 4.083316,
+              "val_hit1": 0.9212,
+              "val_hit3": 0.9939
+            },
+            {
+              "step": 100,
+              "train_kl": 2.14152,
+              "val_kl": 4.231292,
+              "val_hit1": 0.6182,
+              "val_hit3": 0.9697
+            },
+            {
+              "step": 200,
+              "train_kl": 0.697041,
+              "val_kl": 4.480139,
+              "val_hit1": 0.6364,
+              "val_hit3": 0.9758
+            },
+            {
+              "step": 300,
+              "train_kl": 0.292745,
+              "val_kl": 4.64255,
+              "val_hit1": 0.6,
+              "val_hit3": 0.9879
+            },
+            {
+              "step": 400,
+              "train_kl": 0.162729,
+              "val_kl": 4.760512,
+              "val_hit1": 0.6303,
+              "val_hit3": 0.9879
+            },
+            {
+              "step": 500,
+              "train_kl": 0.106105,
+              "val_kl": 4.890254,
+              "val_hit1": 0.6121,
+              "val_hit3": 0.9818
+            },
+            {
+              "step": 600,
+              "train_kl": 0.075554,
+              "val_kl": 4.988336,
+              "val_hit1": 0.6,
+              "val_hit3": 0.9818
+            },
+            {
+              "step": 700,
+              "train_kl": 0.057321,
+              "val_kl": 5.08878,
+              "val_hit1": 0.5879,
+              "val_hit3": 0.9818
+            },
+            {
+              "step": 800,
+              "train_kl": 0.044955,
+              "val_kl": 5.185369,
+              "val_hit1": 0.5636,
+              "val_hit3": 0.9818
+            },
+            {
+              "step": 900,
+              "train_kl": 0.037659,
+              "val_kl": 5.261519,
+              "val_hit1": 0.5515,
+              "val_hit3": 0.9697
+            },
+            {
+              "step": 1000,
+              "train_kl": 0.031084,
+              "val_kl": 5.347863,
+              "val_hit1": 0.5333,
+              "val_hit3": 0.9758
+            },
+            {
+              "step": 1100,
+              "train_kl": 0.02754,
+              "val_kl": 5.439682,
+              "val_hit1": 0.5273,
+              "val_hit3": 0.9758
+            },
+            {
+              "step": 1200,
+              "train_kl": 0.022888,
+              "val_kl": 5.483544,
+              "val_hit1": 0.5152,
+              "val_hit3": 0.9697
+            },
+            {
+              "step": 1300,
+              "train_kl": 0.020339,
+              "val_kl": 5.551129,
+              "val_hit1": 0.5152,
+              "val_hit3": 0.9697
+            },
+            {
+              "step": 1400,
+              "train_kl": 0.018184,
+              "val_kl": 5.62011,
+              "val_hit1": 0.5091,
+              "val_hit3": 0.9636
+            },
+            {
+              "step": 1500,
+              "train_kl": 0.016056,
+              "val_kl": 5.673956,
+              "val_hit1": 0.497,
+              "val_hit3": 0.9636
+            }
+          ]
+        }
+      ]
+    },
+    "hard": {
+      "bge_baseline": {
+        "kl": 1.167296,
+        "hit1": 0.898305,
+        "hit3": 1.0,
+        "mrr": 0.943503,
+        "scale": 32.0
+      },
+      "bge_baseline_train": {
+        "kl": 1.373058,
+        "hit1": 0.915,
+        "hit3": 0.99,
+        "mrr": 0.9525
+      },
+      "stats": {
+        "memories": 240,
+        "distinct_memories_total": 1882,
+        "cluster_pool": 480,
+        "n_clusters_in_library": 12,
+        "queries_with_candidates": 659,
+        "queries_with_positive": 301,
+        "queries_with_pos_and_neg": 282,
+        "embed_dim": 1024,
+        "n_train": 200,
+        "n_val": 59,
+        "skipped_queries": 445,
+        "label_mode": "hard",
+        "teacher_entropy_raw": 1.9776,
+        "teacher_entropy_mean": 0.0228,
+        "nonzero_per_row": 1.03
+      },
+      "runs": [
+        {
+          "name": "Legacy 单层双塔",
+          "params": 590592,
+          "val_kl": 6.0328765,
+          "val_hit1": 0.44915,
+          "val_hit3": 0.9661,
+          "val_mrr": 0.6935,
+          "train_kl": 0.0867005,
+          "train_hit1": 1.0,
+          "init_val_kl": 5.479316,
+          "best_val_kl": 4.9788274999999995,
+          "best_val_hit1": 0.67795,
+          "ms_per_step": 1.895,
+          "best_step": 100,
+          "steps_to_half": 1500,
+          "elapsed_sec": 2.84,
+          "curve": [
+            {
+              "step": 0,
+              "train_kl": null,
+              "val_kl": 5.486177,
+              "val_hit1": 0.3729,
+              "val_hit3": 0.9322
+            },
+            {
+              "step": 100,
+              "train_kl": 0.177082,
+              "val_kl": 4.927213,
+              "val_hit1": 0.6949,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 200,
+              "train_kl": 0.114065,
+              "val_kl": 5.597086,
+              "val_hit1": 0.5763,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 300,
+              "train_kl": 0.110048,
+              "val_kl": 5.228655,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 400,
+              "train_kl": 0.101155,
+              "val_kl": 5.616631,
+              "val_hit1": 0.5085,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 500,
+              "train_kl": 0.096015,
+              "val_kl": 5.797038,
+              "val_hit1": 0.4915,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 600,
+              "train_kl": 0.092175,
+              "val_kl": 5.901463,
+              "val_hit1": 0.5254,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 700,
+              "train_kl": 0.089029,
+              "val_kl": 5.968852,
+              "val_hit1": 0.5085,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 800,
+              "train_kl": 0.097934,
+              "val_kl": 5.362451,
+              "val_hit1": 0.5424,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 900,
+              "train_kl": 0.091647,
+              "val_kl": 5.627052,
+              "val_hit1": 0.4746,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1000,
+              "train_kl": 0.089711,
+              "val_kl": 5.779197,
+              "val_hit1": 0.4576,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1100,
+              "train_kl": 0.088419,
+              "val_kl": 5.884412,
+              "val_hit1": 0.4407,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1200,
+              "train_kl": 0.087369,
+              "val_kl": 5.962529,
+              "val_hit1": 0.4068,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1300,
+              "train_kl": 0.086473,
+              "val_kl": 6.023258,
+              "val_hit1": 0.4237,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1400,
+              "train_kl": 0.085666,
+              "val_kl": 6.072237,
+              "val_hit1": 0.4407,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1500,
+              "train_kl": 0.084922,
+              "val_kl": 6.112727,
+              "val_hit1": 0.4407,
+              "val_hit3": 0.9661
+            }
+          ],
+          "overfit_gap": 5.9462
+        },
+        {
+          "name": "V6 微专家 MoE",
+          "params": 4996872,
+          "val_kl": 6.617549,
+          "val_hit1": 0.3983,
+          "val_hit3": 0.9915499999999999,
+          "val_mrr": 0.6556500000000001,
+          "train_kl": 0.10764850000000001,
+          "train_hit1": 1.0,
+          "init_val_kl": 5.5625325,
+          "best_val_kl": 4.729084500000001,
+          "best_val_hit1": 0.62715,
+          "ms_per_step": 6.279999999999999,
+          "best_step": 500,
+          "steps_to_half": 1500,
+          "elapsed_sec": 9.43,
+          "curve": [
+            {
+              "step": 0,
+              "train_kl": null,
+              "val_kl": 5.605624,
+              "val_hit1": 0.3559,
+              "val_hit3": 0.9322
+            },
+            {
+              "step": 100,
+              "train_kl": 0.167763,
+              "val_kl": 6.26275,
+              "val_hit1": 0.5254,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 200,
+              "train_kl": 0.106969,
+              "val_kl": 6.368115,
+              "val_hit1": 0.4407,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 300,
+              "train_kl": 0.089099,
+              "val_kl": 6.280801,
+              "val_hit1": 0.4576,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 400,
+              "train_kl": 0.081875,
+              "val_kl": 6.297114,
+              "val_hit1": 0.4407,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 500,
+              "train_kl": 0.077636,
+              "val_kl": 6.294699,
+              "val_hit1": 0.3898,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 600,
+              "train_kl": 4.879494,
+              "val_kl": 5.141435,
+              "val_hit1": 0.5085,
+              "val_hit3": 1.0
+            },
+            {
+              "step": 700,
+              "train_kl": 0.994698,
+              "val_kl": 6.628787,
+              "val_hit1": 0.5593,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 800,
+              "train_kl": 0.414402,
+              "val_kl": 7.010451,
+              "val_hit1": 0.4407,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 900,
+              "train_kl": 0.260527,
+              "val_kl": 6.958805,
+              "val_hit1": 0.5085,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1000,
+              "train_kl": 0.890994,
+              "val_kl": 6.213164,
+              "val_hit1": 0.5254,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1100,
+              "train_kl": 0.207062,
+              "val_kl": 6.529757,
+              "val_hit1": 0.5254,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1200,
+              "train_kl": 0.177673,
+              "val_kl": 6.59494,
+              "val_hit1": 0.4746,
+              "val_hit3": 1.0
+            },
+            {
+              "step": 1300,
+              "train_kl": 0.160169,
+              "val_kl": 6.648767,
+              "val_hit1": 0.4237,
+              "val_hit3": 1.0
+            },
+            {
+              "step": 1400,
+              "train_kl": 0.147597,
+              "val_kl": 6.693748,
+              "val_hit1": 0.4576,
+              "val_hit3": 1.0
+            },
+            {
+              "step": 1500,
+              "train_kl": 0.137777,
+              "val_kl": 6.727042,
+              "val_hit1": 0.4237,
+              "val_hit3": 1.0
+            }
+          ],
+          "overfit_gap": 6.5099
+        }
+      ],
+      "verdict": "MoE 不值得：8.5× 参数换来 hit@1 -5.1pp / KL +9.7%；相对 BGE 基线 hit@1=0.898 为 -44.9pp —— 都没打赢 BGE，问题在标签与样本量而非架构；单步耗时 3.3×",
+      "residual_runs": [
+        {
+          "name": "残差 + 单层",
+          "params": 590593,
+          "val_kl": 5.2122554999999995,
+          "val_hit1": 0.64405,
+          "val_hit3": 0.9831,
+          "val_mrr": 0.8065,
+          "train_kl": 0.009327,
+          "init_val_kl": 4.08231,
+          "best_val_kl": 4.08231,
+          "best_val_hit1": 0.8983,
+          "best_step": 0,
+          "ms_per_step": 2.115,
+          "curve": [
+            {
+              "step": 0,
+              "train_kl": null,
+              "val_kl": 4.08231,
+              "val_hit1": 0.8983,
+              "val_hit3": 1.0
+            },
+            {
+              "step": 100,
+              "train_kl": 1.865633,
+              "val_kl": 4.333476,
+              "val_hit1": 0.8136,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 200,
+              "train_kl": 0.574622,
+              "val_kl": 4.711891,
+              "val_hit1": 0.6949,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 300,
+              "train_kl": 0.22018,
+              "val_kl": 4.846,
+              "val_hit1": 0.661,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 400,
+              "train_kl": 0.116439,
+              "val_kl": 4.935009,
+              "val_hit1": 0.661,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 500,
+              "train_kl": 0.073516,
+              "val_kl": 4.940918,
+              "val_hit1": 0.661,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 600,
+              "train_kl": 0.051321,
+              "val_kl": 5.022785,
+              "val_hit1": 0.6441,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 700,
+              "train_kl": 0.038242,
+              "val_kl": 5.063218,
+              "val_hit1": 0.6441,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 800,
+              "train_kl": 0.029743,
+              "val_kl": 5.094691,
+              "val_hit1": 0.6441,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 900,
+              "train_kl": 0.023953,
+              "val_kl": 5.123024,
+              "val_hit1": 0.6441,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1000,
+              "train_kl": 0.019783,
+              "val_kl": 5.142692,
+              "val_hit1": 0.661,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1100,
+              "train_kl": 0.016545,
+              "val_kl": 5.169615,
+              "val_hit1": 0.6441,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1200,
+              "train_kl": 0.014118,
+              "val_kl": 5.1854,
+              "val_hit1": 0.6441,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1300,
+              "train_kl": 0.0123,
+              "val_kl": 5.198364,
+              "val_hit1": 0.6271,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1400,
+              "train_kl": 0.010755,
+              "val_kl": 5.217046,
+              "val_hit1": 0.6271,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 1500,
+              "train_kl": 0.009344,
+              "val_kl": 5.223866,
+              "val_hit1": 0.6271,
+              "val_hit3": 0.9831
+            }
+          ]
+        },
+        {
+          "name": "残差 + MoE",
+          "params": 4996873,
+          "val_kl": 5.9591825,
+          "val_hit1": 0.6016999999999999,
+          "val_hit3": 0.9745999999999999,
+          "val_mrr": 0.7846,
+          "train_kl": 0.008826500000000001,
+          "init_val_kl": 4.08231,
+          "best_val_kl": 4.08231,
+          "best_val_hit1": 0.8983,
+          "best_step": 0,
+          "ms_per_step": 6.925000000000001,
+          "curve": [
+            {
+              "step": 0,
+              "train_kl": null,
+              "val_kl": 4.08231,
+              "val_hit1": 0.8983,
+              "val_hit3": 1.0
+            },
+            {
+              "step": 100,
+              "train_kl": 1.968204,
+              "val_kl": 4.548376,
+              "val_hit1": 0.7288,
+              "val_hit3": 0.9831
+            },
+            {
+              "step": 200,
+              "train_kl": 0.557953,
+              "val_kl": 4.944084,
+              "val_hit1": 0.6441,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 300,
+              "train_kl": 0.20286,
+              "val_kl": 5.225878,
+              "val_hit1": 0.6271,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 400,
+              "train_kl": 0.106405,
+              "val_kl": 5.383362,
+              "val_hit1": 0.661,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 500,
+              "train_kl": 0.067453,
+              "val_kl": 5.490504,
+              "val_hit1": 0.6441,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 600,
+              "train_kl": 0.047403,
+              "val_kl": 5.569299,
+              "val_hit1": 0.6271,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 700,
+              "train_kl": 0.035404,
+              "val_kl": 5.659026,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 800,
+              "train_kl": 0.027665,
+              "val_kl": 5.736247,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 900,
+              "train_kl": 0.022304,
+              "val_kl": 5.800983,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1000,
+              "train_kl": 0.018427,
+              "val_kl": 5.864899,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1100,
+              "train_kl": 0.015503,
+              "val_kl": 5.922047,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1200,
+              "train_kl": 0.013239,
+              "val_kl": 5.978607,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1300,
+              "train_kl": 0.01146,
+              "val_kl": 6.027682,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1400,
+              "train_kl": 0.010004,
+              "val_kl": 6.081703,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            },
+            {
+              "step": 1500,
+              "train_kl": 0.008828,
+              "val_kl": 6.122157,
+              "val_hit1": 0.6102,
+              "val_hit3": 0.9661
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sweep": [
+    {
+      "n_train": 100,
+      "legacy": {
+        "model": "LegacyDualTowerRouter",
+        "params": 590592,
+        "elapsed_sec": 2.75,
+        "ms_per_step": 1.83,
+        "init_val_kl": 4.643363,
+        "val_kl": 5.809403,
+        "val_hit1": 0.3818,
+        "val_hit3": 0.9152,
+        "val_mrr": 0.6403,
+        "train_kl": 0.067268,
+        "train_hit1": 0.91,
+        "best_val_kl": 4.643363,
+        "best_val_hit1": 0.4121,
+        "best_step": 0,
+        "steps_to_half": null
+      },
+      "moe": {
+        "model": "DualTowerTranRouter",
+        "params": 4996872,
+        "elapsed_sec": 8.87,
+        "ms_per_step": 5.91,
+        "init_val_kl": 4.690604,
+        "val_kl": 5.853004,
+        "val_hit1": 0.4364,
+        "val_hit3": 0.9455,
+        "val_mrr": 0.6741,
+        "train_kl": 0.067438,
+        "train_hit1": 0.95,
+        "best_val_kl": 4.690604,
+        "best_val_hit1": 0.4182,
+        "best_step": 0,
+        "steps_to_half": null
+      }
+    },
+    {
+      "n_train": 200,
+      "legacy": {
+        "model": "LegacyDualTowerRouter",
+        "params": 590592,
+        "elapsed_sec": 2.62,
+        "ms_per_step": 1.75,
+        "init_val_kl": 4.638066,
+        "val_kl": 5.099985,
+        "val_hit1": 0.3455,
+        "val_hit3": 0.9333,
+        "val_mrr": 0.6214,
+        "train_kl": 0.112065,
+        "train_hit1": 0.94,
+        "best_val_kl": 4.638066,
+        "best_val_hit1": 0.3333,
+        "best_step": 0,
+        "steps_to_half": null
+      },
+      "moe": {
+        "model": "DualTowerTranRouter",
+        "params": 4996872,
+        "elapsed_sec": 9.08,
+        "ms_per_step": 6.06,
+        "init_val_kl": 4.697747,
+        "val_kl": 5.195121,
+        "val_hit1": 0.4242,
+        "val_hit3": 0.9212,
+        "val_mrr": 0.6606,
+        "train_kl": 0.110629,
+        "train_hit1": 0.92,
+        "best_val_kl": 4.697747,
+        "best_val_hit1": 0.3758,
+        "best_step": 0,
+        "steps_to_half": null
+      }
+    },
+    {
+      "n_train": 300,
+      "legacy": {
+        "model": "LegacyDualTowerRouter",
+        "params": 590592,
+        "elapsed_sec": 2.43,
+        "ms_per_step": 1.62,
+        "init_val_kl": 4.609759,
+        "val_kl": 5.016993,
+        "val_hit1": 0.3939,
+        "val_hit3": 0.9273,
+        "val_mrr": 0.6445,
+        "train_kl": 0.148231,
+        "train_hit1": 0.8533,
+        "best_val_kl": 4.609759,
+        "best_val_hit1": 0.3333,
+        "best_step": 0,
+        "steps_to_half": null
+      },
+      "moe": {
+        "model": "DualTowerTranRouter",
+        "params": 4996872,
+        "elapsed_sec": 9.07,
+        "ms_per_step": 6.05,
+        "init_val_kl": 4.674748,
+        "val_kl": 5.138553,
+        "val_hit1": 0.3818,
+        "val_hit3": 0.9333,
+        "val_mrr": 0.6339,
+        "train_kl": 0.141428,
+        "train_hit1": 0.8967,
+        "best_val_kl": 4.674748,
+        "best_val_hit1": 0.3697,
+        "best_step": 0,
+        "steps_to_half": null
+      }
+    },
+    {
+      "n_train": 391,
+      "legacy": {
+        "model": "LegacyDualTowerRouter",
+        "params": 590592,
+        "elapsed_sec": 2.85,
+        "ms_per_step": 1.9,
+        "init_val_kl": 4.618234,
+        "val_kl": 4.842866,
+        "val_hit1": 0.4061,
+        "val_hit3": 0.9333,
+        "val_mrr": 0.6544,
+        "train_kl": 0.175426,
+        "train_hit1": 0.8747,
+        "best_val_kl": 4.618234,
+        "best_val_hit1": 0.3636,
+        "best_step": 0,
+        "steps_to_half": null
+      },
+      "moe": {
+        "model": "DualTowerTranRouter",
+        "params": 4996872,
+        "elapsed_sec": 9.46,
+        "ms_per_step": 6.31,
+        "init_val_kl": 4.66561,
+        "val_kl": 4.9584,
+        "val_hit1": 0.4,
+        "val_hit3": 0.9515,
+        "val_mrr": 0.6607,
+        "train_kl": 0.164365,
+        "train_hit1": 0.9488,
+        "best_val_kl": 4.66561,
+        "best_val_hit1": 0.3879,
+        "best_step": 0,
+        "steps_to_half": null
+      }
+    }
+  ]
+}
