@@ -1,270 +1,222 @@
 <div align="center">
 
-# Tran-Transformer
+# Local-RAG-Reranker
 
-### 会遗忘、会顿悟的类脑大模型记忆路由器
+### 告别死板 RAG —— 带防幻觉与旧方案淘汰的轻量级重排器
 
-### *A Brain-Inspired Memory Router for LLMs — one that forgets, wakes up, and learns from being wrong*
+### *A dead-simple local reranker with refusal gating and stale-memory eviction*
 
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Status](https://img.shields.io/badge/Status-PoC-orange)]()
-[![Retrieval](https://img.shields.io/badge/Retrieval-Probabilistic%20%2F%20Not%20Top--K-blueviolet)]()
+[![Training](https://img.shields.io/badge/Training-not%20required-brightgreen)]()
+[![Files](https://img.shields.io/badge/Core-1%20file-blue)]()
 
-*检索不该是一条冻住的余弦相似度，它该是个活物：会淡忘、会灵光一现、会记住疼。*
+*一个文件，一张 JSON，一个冻结的编码器。不训练，不起服务，不装向量数据库。*
 
 </div>
 
 ---
 
-## 😵 劝退声明：先别 star，这篇东西现在很菜
+## 为什么要写这东西 / Why
 
-如果你只打算读一段，读这一段就够了。
+**EN** — Two things break real-world RAG, and neither is fixed by a bigger model.
 
-**这不是商业级产品，它是一个连自己都不太敢用的 PoC。** 三个必须提前说清楚的事实：
+**中文** — 真实场景里 RAG 翻车的地方基本就两个，而且都不是换个更大的模型能解决的。
 
-**① 在真实私域数据上，它被最基础的 BGE 向量检索按在地上摩擦。**
+### 痛点一：库里没有，它也要硬凑 / It hallucinates when the answer isn't there
 
-不是"略逊"，是被打得挺难看的。同一份数据、同一个种子、同一步数：
+传统 RAG 的流程是「取 top-k → 塞进 prompt」。它**永远不会返回空**。于是你问一个库里根本没有的东西，它会挑三条最不像错的塞给你，然后模型一本正经地开始编。
 
-| 模型 | 参数量 | val_KL | hit@1 | hit@3 | MRR | 最优权重在第几步 |
-|---|---|---|---|---|---|---|
-| **BGE 余弦（压根不训练）** | **0** | **3.489** | **0.921** | 0.994 | **0.955** | — |
-| 单层双塔 | 590,592 | 5.090 | 0.364 | 0.933 | 0.631 | 0（= 不训练） |
-| 微专家 MoE 双塔 | 4,996,872 | 5.180 | 0.424 | 0.936 | 0.665 | 0（= 不训练） |
-| 残差 + 单层 | 590,593 | 5.146 | 0.482 | 0.952 | 0.710 | 0（= 不训练） |
-| 残差 + MoE | 4,996,873 | 5.656 | 0.518 | 0.976 | 0.732 | 0（= 不训练） |
+经典场面：问「为什么宋太祖要杯酒释兵权」，检索器从一堆技术笔记里捞出「热水泡脚可以改善局部血液循环」——因为它们在向量空间里离得不远，而 top-k 这个动作不允许它说「我不知道」。
 
-*（240 条真实记忆 / 200 条训练 query / 165 条验证，soft 标签，2 个 seed 取均值）*
+**这个项目里，检索器可以返回空列表。**
 
-翻译成人话：**我辛辛苦苦搭的双塔，最好的一步就是「别动」，一动就比原始余弦更差。** 那个 8.5 倍参数的 MoE，多花的显存全喂了个寂寞（hard 标签下甚至 -5.1pp，方向都反了）。
+In classic RAG the retriever can never say *nothing*. Ask about something outside the corpus and it hands you the three least-wrong passages, and the model confidently builds an answer on top of them. Here, `search()` is allowed to return `[]` — and that's a feature, not an error.
 
-**② 它没有拒答机制。你不知道的时候，它会自信地胡说。**
+### 痛点二：分不清过时的旧代码和现在的新方案 / It can't tell stale code from current code
 
-这是我觉得比"打不过 BGE"严重得多的问题。库里没有的东西，它不会告诉你没有，它会挑三条最不像错的塞给你。
+这条更隐蔽。你的库里同时躺着：
 
-于是就有了这个经典场面 —— 我问它：
+```
+Playwright 报 SSL 错误时，使用旧版参数 ignoreHTTPSErrors=True（已废弃写法）
+Playwright 报 SSL 错误时，在 browser.new_context(ignore_https_errors=True) 中忽略证书
+```
 
-> **「为什么宋太祖要杯酒释兵权？」**
+**两句话意思几乎一样，余弦相似度几乎一样。** 纯向量检索会把它们并列返回，然后模型有一半概率照着那条已经废弃的写法给你改代码。语义相似度衡量的是「像不像」，不是「对不对、是不是最新的」。
 
-它一脸认真地回答我三条：
-
-> ① 每年农历冬至这天，不论贫富，饺子是必不可少的节日饭。这种习俗，据说是为了纪念"医圣"张仲景……
-> ② 在端午这天，家家户户都要门上插艾，吃粽子……
-> ③ 从字义上说，"爽"是爽利、舒畅、痛快，是个好字……
-
-我当场笑出声。**库里连一个"宋"字都没有**（我 grep 过，0 命中），它却能从二十四节气和汉字训诂里给我凑出三条答案。
-
-顺便说，网上流传的版本说它会抽到「热水泡脚可以改善局部血液循环」——**那条记忆真的在库里（ID 111）**，只是这次连它都没被选中。所以别信段子，信实测：它连泡脚都没想到，它想到的是冬至吃饺子。
-
-这才是真正危险的地方：**错的不是排序，是"我不知道"这四个字它说不出口。**
-
-**③ 它自己内部还藏过一个差点把结论带沟里的 bug。**
-
-早先版本里，记忆库记"这条记忆出现在哪"时只存了 query 编号，取向量却写成了 `mem_vecs[qid, 0]` —— **永远读第 0 个候选**，而这条记忆可能在第 3 个位置。后果是整个记忆库**文本和向量错位**：面板上写着「热水泡脚」，实际打分用的是「癌细胞转移」的向量。
-
-它不报错、不崩溃，只是让检索结果看起来像"模型幻觉"。修完之后，BGE 的 hit@1 从 0.430 直接跳到 0.921 —— **我之前那版"路由器打不过 BGE 是因为标签太软"的分析，有一半是这个 bug 造的孽。**
-
-自检方法至今还写在文档里：拿库里每条向量去检索它自己，top-1 命中率低于 0.95 就是错位了。
+This one is nastier: two memories can be semantically near-identical while one is **obsolete**. Cosine similarity measures *similarity*, not *currency*. A frozen vector store has no way to know the first one was deprecated last month.
 
 ---
 
-## 🌅 起因：某个早晨，一件二十年没想起的事
+## 怎么解决的 / How
 
-写这个项目，起因特别小。
+四个特性，都不需要训练。
 
-某个早晨刚醒，脑子还没转，一件事突然毫无征兆地冒了出来 —— 一件我大概二十年没想起过的小事，没有前因、没有提示、没有任何东西触发它。它就在那儿了。
+| | 特性 | 做了什么 | 位置 |
+|---|---|---|---|
+| 🧱 | **冻结 BGE 底座** | `BAAI/bge-small-zh-v1.5` 编码，512 维，不微调。冷启动即用，表征空间不会被几百条小数据带偏 | `_encode()` |
+| 🚪 | **拒答门控** | 库内最高余弦 < `reject_threshold`（默认 `0.45`）→ 直接返回 `[]` | `search()` |
+| ⚖️ | **效用重排 + 衰减** | 反馈改效用，效用调制排序；未被命中的记忆每轮向 0 收敛 | `feedback()` / `decay()` |
+| 💾 | **JSON 持久化** | 文本 + 向量 + 效用 + 时间戳，写临时文件后原子替换，重启不丢状态 | `save()` / `load()` |
 
-我躺在那儿想了一会儿，然后想到一件更奇怪的事：**为什么是它？为什么是那一刻？**
+### 排序公式：为什么效用是「乘法」不是「加法」
 
-翻遍所有"记忆检索"的实现，答案都是同一句话：算相似度，排个序，取前 K 条。可那件陈年往事，跟我在那个早晨的任何念头都**不相似**。它不符合 top-k 的任何一条规则。
+大多数做法是 `score = cos + α·utility`。**这个写法有个坑，我实测撞到了。**
 
-那它是怎么被捞出来的？
+给一条毫不相关的记忆（`cos = 0.43`）刷满分 `utility = +2.0`，按加法它拿到 `0.43 + 0.4 = 0.83`，**反超了 `cos = 0.81` 的正确记忆**。等于说只要点几次赞，垃圾就能压过正确答案。
 
-我猜是这么回事：人类记忆里每条东西都带着一个**会变的权重**。不常用的，慢慢沉下去（但没消失，只是更难被叫醒）；常用的，变成肌肉记忆，一点就着。而"想起来"这个动作本身，不是取最像的，是**在一片概率分布里随机抽了一下** —— 大部分时候抽到刚才在想的事，偶尔，非常偶尔，抽到一条沉在底下二十年的。
+所以这里用的是乘性调制：
 
-那一次"偶尔"，就叫顿悟。
+```python
+score = cos × (1 + α × normalize(utility))
+# α = 0.15 → 效用只带来 [0.85, 1.15] 的幅度变化
+```
 
-**所以问题变成：机器能不能也有这种东西？**
+效用再高也翻不过语义差距。同一个反例测下来：无关记忆刷满后得分 `0.4302 × 1.2 = 0.5162`，依然垫底。
 
-一个不永远只取最像的、会淡忘、会被一次偶然命中惊喜地重新点亮的检索器？
+> *Additive utility lets a high-score-but-irrelevant memory outrank a relevant one — I hit this in testing. Multiplicative modulation bounds utility to ±α of the cosine, so feedback can nudge the ranking but never invert it.*
 
-顺着这个念头去查资料，很快就发现——**这个方向早有人做到很深了，而且比我聪明得多**：
+### 旧方案淘汰：`supersedes`
 
-- **REPLUG**（[arXiv 2301.12652](https://arxiv.org/abs/2301.12652)，NAACL 2024）证明了可以拿大模型去监督检索器，让检索器学会"找对下游有用的"而不是"找像的"
-- **MemRL**（[arXiv 2601.03192](https://arxiv.org/abs/2601.03192)，2026）更进一步：两阶段检索，先按语义相关筛候选，**再按学到的 Q 值（效用）选** —— 这几乎就是我想象的那件事，而且做完了
-- 再往前，是认知科学里的 Ebbinghaus 遗忘曲线、ACT-R 的基础激活衰减、Hebbian learning 的"一起激发的神经元连在一起"
+```python
+rk.add("新的写法……", memory_id="new_fix", supersedes="old_fix")
+```
 
-我那点"早晨的顿悟"，人家早十几年就想透了，论文都写完了。
-
-那还写吗？
-
-写。**因为把想法变成能跑的东西，和把想法写成论文，是两件不同的事。** 我做不到 MemRL 那个水平，但我可以做一件他们没空做的事：**把这一堆想法，用几百行看得懂、改得动的纯 PyTorch 缝在一起，跑起来给你看。**
-
-于是有了这个东西。它不新，它只是**可运行**。
+旧记忆会被直接压到效用下界（`-2.0`），排序时自然沉底，**但不删除**——留着做审计。实测 `old_fix` 的得分从 `0.8051` 掉到 `0.6441`，新方案 `0.8981` 稳居第一。
 
 ---
 
-## 🧠 那就用技术模拟一下大脑
-
-四个机制，一一对应我早上想到的那些事。
-
-### 🕯️ 一、遗忘衰减（Time Decay）—— 不用的东西会沉下去
-
-每条记忆挂一个 `utility`（效用值）。每过一轮，没用上的记忆往 0 收敛：
-
-```python
-# DynamicMemoryBank.decay_utilities()
-step = min(decay_rate, abs(item.utility))    # 关键：不越过 0 反号
-item.utility += step if item.utility < 0 else -step
-```
-
-那个 `min` 是踩出来的。直接 `utility -= 0.05` 的话，一条 `+0.02` 的正面记忆会变成 `-0.03` —— **一件快被忘干净的好事，突然变成负资产**，然后被唤醒机制误判成"该被奖励的沉睡记忆"。听起来像冷笑话，但真发生过。
-
-### 🌡️ 二、概率温度（Dual-Temperature）—— 潜意识的随机涌现
-
-检索**不是 top-k**，是采样：
-
-```python
-probs = softmax(logits / T_ret)          # T_ret 管检索锐度
-picked = torch.multinomial(probs, k=3)   # 不是 argmax
-```
-
-两层温度分工不同：`T_ret` 低的时候很理性，只抽最像的；调高就进入"发散模式"，滑向那些平时排不上号的边缘记忆 —— **这就是早上那件事被抽出来的机制**。
-
-另一半 `T_sem` 管语义侧的视角数量：低温就一个原查询，高温会扰动出 1–3 个"换个问法"的视角。人回忆往事的时候，也不是只有一个入口。
-
-### ⚡ 三、赫布唤醒（Hebbian Wake-up）—— 沉底的记忆立功了
-
-一条沉睡的记忆（`utility < -0.5`），如果被高温采样偶然捞中，而且用户觉得有用：
-
-```python
-# DynamicMemoryBank.update_utility()
-if old_utility < -0.5 and delta > 0:
-    new = old_utility * 0.2 + delta * 3.0    # 旧负值只留 20%，这次正反馈放大 3 倍
-```
-
-一步从 `-1.00` 跳到 `+2.80`。**一次偶然的命中，把它重新刻回 DNA。**
-
-这里也有个坑：原本写的是 `new_utility * 3.0`，看起来更像"暴涨三倍"对吧？但对负值是**二次惩罚** —— `-0.6 × 3 = -1.8`，越"唤醒"睡得越死。数学不骗人，语义会。
-
-### 🧩 四、双塔路由 —— 能随时往库里塞新东西
-
-Query 塔和 Memory 塔**不共享参数**，而且 Memory 塔**不做池化**（每条记忆独立出一个向量），最后点积出一个 logits。
-
-这么设计不为好看，是为了一件事：**新增记忆时只扩 bank，输出维度不变。** 不用重训、不用改结构，`add_memory()` 插进去就能用。人的大脑不需要为了记住今天中午吃了什么而重装一遍。
-
-> 🧩 **关于那个 8.5 倍参数的 MoE**：说实话，我加它是因为"这样看起来更类脑"。实测下来在 240 条数据上**没有可测收益**，单步还慢 3.3 倍。代码我留着（`MoETower`），`LegacyDualTowerRouter` 也留着，你随时能 A/B 对比。**不建议你用 MoE，除非你的库真的很大。**
-
----
-
-## 🚀 三十秒跑起来（不需要准备任何数据）
+## 快速开始 / Quick Start
 
 ```bash
-git clone https://github.com/wobushixxk/tran-transformer.git
-cd tran-transformer
 pip install -r requirements.txt
 
-python app.py --toy
+# 跑内置自测：拒答 / 新旧淘汰 / 刷分无效应 / 持久化 / 遗忘
+python reranker.py
 ```
 
-打开 <http://127.0.0.1:5000> —— **10 条内置记忆**，完整跑一遍：KL 蒸馏 → 双层温度采样 → 双层惩罚 → 遗忘衰减 → 赫布唤醒。
+首次运行会下载 `BAAI/bge-small-zh-v1.5`（约 95MB，已内置 hf-mirror 镜像）。之后**只读本地缓存**，不会每次启动都去请求 Hub——那会让启动莫名卡十几秒，还会被限流。
 
-第一次运行会自动下载 `BAAI/bge-small-zh-v1.5`（约 95MB，已内置 hf-mirror 镜像，国内不用挂梯子）。
+GPU 会自动使用；几百到几千条记忆用 CPU 也完全够。
 
-Windows 用户也可以直接双击 **`run_panel.cmd`**。
+自测输出长这样：
 
-> 🖼 上面那张 Demo 图是实拍：240 条真实记忆在跑，左边概率分布、右边实时日志。等你看到某条记忆从 `-1.00` 闪到 `+2.80` 的那一瞬间（绿色脉冲条），大概就懂我在说什么了。
+```
+[初始化] 设备=cuda | 阈值=0.45 | 效用调制=±20%
+[测试 1 · 拒答门控] 库外问题返回 0 条（期望 0）
+[测试 2 · 新旧方案排序]
+  new_fix  cos=0.8981 util=+0.00 score=0.8981
+  old_fix  cos=0.8051 util=-2.00 score=0.6441
+[测试 3 · 刷分也无效应] 无关记忆刷满后的排序：['new_fix', 'old_fix', 'py_tip']
+[ALL PASSED]
+```
 
-### 想接自己的数据？
+---
 
-三个 `.pt` + 一个 `meta.json`，扔进 `router_dataset/`：
+## 接入你的代码 / Usage
 
-| 文件 | 形状 | 是什么 |
+### 1. 建库
+
+```python
+from reranker import MemoryReranker
+
+rk = MemoryReranker(
+    store_path="memory_store.json",   # 状态文件，记得加进 .gitignore
+    reject_threshold=0.45,            # 拒答阈值，按你的数据分布调
+    utility_alpha=0.15,               # 效用影响幅度，0 = 完全忽略反馈
+)
+
+# 旧写法（假设早就躺在库里了）
+rk.add("Playwright 报 SSL 错误时，用 ignoreHTTPSErrors=True（已废弃写法）。",
+       memory_id="old_fix")
+
+# 新方案上线，顺手淘汰它替代的旧方案（不删除，只压到效用下界）
+rk.add("Playwright 报 SSL 错误时，在 browser.new_context(ignore_https_errors=True) 中忽略证书。",
+       memory_id="new_fix", supersedes="old_fix")
+```
+
+### 2. 检索
+
+```python
+hits = rk.search("Playwright 报 SSL 证书错误怎么忽略？", top_k=3)
+
+if not hits:
+    # 空列表 = 库外问题，被门控拦下了
+    print("库里没有相关内容，让模型直接说不知道，别硬答。")
+else:
+    for h in hits:
+        print(h["id"], h["score"], h["text"])
+
+# 偶尔想让它冒点别的（温度采样，不是 top-k）
+surprises = rk.search("异步爬虫怎么做", top_k=3, explore=True, temperature=0.5)
+```
+
+返回结构：
+
+```python
+{"id": "new_fix", "text": "...", "cos": 0.8981, "utility": 0.0, "score": 0.8981}
+```
+
+### 3. 反馈
+
+```python
+rk.feedback("new_fix", reward=+1.0)   # 这条有用
+rk.feedback("old_fix", reward=-1.0)   # 这条误导人，往下压
+rk.decay()                            # 手动跑一轮遗忘（feedback 内部也会自动跑）
+```
+
+**沉睡记忆的唤醒**：一条被压到 `utility < -0.5` 的记忆，如果某天吃到正反馈，会按 `0.2×旧值 + 3×奖励` 重算——一次偶然的命中把它重新拉回来。反过来，千万别写成 `utility * 3`，那对负值是二次惩罚，越唤醒睡得越死。
+
+### 4. 观测与维护
+
+```python
+rk.stats()            # {count, dim, device, utility_mean, deprecated, ...}
+rk.deprecate("xxx")   # 手动标记过时
+rk.remove("xxx")      # 物理删除
+```
+
+---
+
+## 参数怎么调 / Tuning
+
+| 参数 | 默认 | 什么时候改 |
 |---|---|---|
-| `all_query_vecs.pt` | `[N, D]` | 每条 query 的向量 |
-| `all_memory_vecs.pt` | `[N, K, D]` | 每条 query 的 K 个候选记忆向量 |
-| `all_teacher_probs.pt` | `[N, K]` | 强模型对 K 个候选的偏好概率（每行和 = 1） |
-| `meta.json` | — | 至少要有 `queries` 和 `candidates[][].text` |
-
-```bash
-python app.py                  # 面板（真实数据模式）
-python tran_router_v4.py       # 命令行，打印 ⚡ 唤醒日志
-python bench_ab_real.py --steps 1500 --seeds 2 --label both --sweep   # A/B
-```
-
-**逐字段说明、六条不能破的不变量、`auto_data_agent.py` 从零挖数据的教程、30 行手搓数据集的脚本 → [`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md)**
-
-那份文档里有条不变量是拿血换的（就是上面那个"向量文本错位"），附了自检脚本，建议造完数据先跑一遍。
+| `reject_threshold` | `0.45` | **最该调的一个**。该拒答却返回了，往上调 0.02；该答却被拒了，往下调。用你自己的问答对扫一遍最准 |
+| `utility_alpha` | `0.15` | 反馈噪声大就调小，想让它更「记仇」就调大（别超 0.3，否则反馈开始主导排序） |
+| `decay_rate` | `0.02` | 每次反馈时其他记忆衰减多少。库更新快就调大 |
+| `utility_bounds` | `(-2, 2)` | 防刷分。上下界就是调制幅度的端点 |
+| `local_files_only` | `True` | 首次使用需设 `False` 走一次下载 |
 
 ---
 
-## 🗺️ 英雄帖：我知道它哪儿烂，你要是知道怎么救，PR 请
+## 诚实的局限 / Limitations
 
-这个项目最缺的不是代码，是**让标签变锐利**这件事。现在 teacher 分布的熵是 `1.988`（`ln(10) = 2.303`，接近均匀），梯度几乎没方向 —— 模型只会背训练集，学不会"该排除什么"。
-
-**这是我需要的帮助，按优先级排：**
-
-- [ ] **v0.4 — 用 DeepSeek API 做高纯度蒸馏**（最想要的一条）
-  现在 teacher 是"0–10 分全谱 → softmax → 一坨均匀"。改成 **0/1/2 三档硬标签 + 一句判断理由**，目标把熵压到 `0.5` 以下。理论上这是唯一能让双塔真正学起来的路径。
-  *（我没有 API key，这活儿卡在这儿很久了。）*
-
-- [ ] **v0.5 — 数据清洗管道**
-  主题分类过滤、近似去重、低信息量片段剔除。从源头干掉"宋太祖 ↔ 冬至吃饺子"这种漂移。
-
-- [ ] **v0.6 — 置信度阈值 + 拒答**
-  当 top-1 概率低于阈值，直接返回"我不知道"。**这条比提升 hit@1 重要得多**，也是现在最大的坑。
-
-- [ ] **v0.7 — 两阶段大规模检索漏斗**
-  先用 BGE 粗召回 200，再用 router 精排 top-10。现在 240 条全量打分，库上到 10k 就废了。
-
-- [ ] **v0.8 — 扩库到 1k–5k + 残差路由默认开启**
-  `logits = s·cos + α·tower`，`α` 初始 0，保证**不劣于** BGE 再做增量修正。已实测：残差版能把"破坏"从 -55pp 收窄到 -44pp，**但仍然没打赢 BGE**。
-
-- [ ] **v0.9 — 持久化与多进程**
-  效用值落盘（现在重启全归零）、记忆库热更新。
-
-**Issue 和 PR 都欢迎。** 尤其是「你在自己的数据上跑出了什么」这一类 —— 比 star 有用一百倍。
-
-如果你跑出来它翻车了，请一定告诉我**怎么翻的**。这个项目就是靠翻车记录长起来的。
+- **`reject_threshold` 是全局常量，不区分查询长度和领域。** 短 query、冷门术语容易被误拒；同领域长文本又容易被误收。生产环境建议按领域分别配阈值。
+- **同义但无关的记忆仍会互相挤占。** 语义相似度就是这个水平，指望它区分「SSL 报错」和「SSL 证书过期」这种细粒度差别不现实。
+- **`supersedes` 需要你自己判断谁替代了谁**，不会自动发现新旧关系。库大了这是体力活。
+- **效用是单机内存态。** 多进程同时写同一个 JSON 会互相覆盖，没有加锁。
+- **只在中文语料上调过阈值**，英文请自己重扫一遍。
+- **不做分块、不做文档解析。** 输入就是字符串，切分是上游该干的事。
 
 ---
 
-## 📁 项目结构
+## 它不适合什么 / When not to use this
 
-```
-tran-transformer/
-├── tran_router_v4.py     # 核心：双塔 + MoE + 双层温度/惩罚 + 类脑记忆库（文件名保留兼容旧调用）
-├── real_dataset.py       # 真实语料桥接：去重 → 簇配额 → 贪心覆盖 → 归一化 → 语义簇命名
-├── bench_ab_real.py      # A/B 基准：BGE / 单层 / MoE / 残差，双标签 + 数据量扫描
-├── app.py                # Flask 面板后端（真实数据 / --toy 双模式）
-├── dashboard.html        # 深色监控面板（增量渲染 + 内滚 + 有信号者置顶）
-├── tran_router_demo.py   # V3.0 历史原型，仅存档，不参与当前流程
-├── docs/
-│   ├── demo-dashboard.png
-│   └── DATA_FORMAT.md    # ★ 数据格式 + auto_data_agent.py 生成教程
-├── run_panel.cmd         # Windows 一键启动面板
-└── run_bench.cmd         # Windows 一键跑 A/B
-```
-
-约 2.8k 行 Python（含 491 行历史存档）+ 843 行前端，核心路由器 849 行。够小，一下午能读完。
+- 库超过几十万条 → 该上向量数据库，别用 `torch` 全量矩阵乘
+- 需要多租户、权限隔离 → 该上正经服务
+- 需要跨语言检索 → 换多语言编码器，阈值重扫
+- 想要「自动学会什么该被检索」→ 那需要训练，这个项目刻意不训练
 
 ---
 
-## 📄 License & 鸣谢
+## 📄 License
 
-[MIT](LICENSE) —— 随便用。真出了事，别找我，我这边自己也还在翻车。
-
-- Embedding: [`BAAI/bge-small-zh-v1.5`](https://huggingface.co/BAAI/bge-small-zh-v1.5) / `bge-m3`
-- 站在这些肩膀上：[REPLUG](https://arxiv.org/abs/2301.12652)（LM 监督检索器）、[MemRL](https://arxiv.org/abs/2601.03192)（两阶段检索 + 效用学习）、Ebbinghaus 遗忘曲线、ACT-R 基础激活、Hebbian learning、MoE 软门控、REINFORCE
-- 以及那个早晨，那件我想不起为什么突然冒出来的小事
+[MIT](LICENSE) —— 随便用，出问题别找我。
 
 <div align="center">
 
-**如果这个想法让你想起了什么，点个 star。**
-**如果它在你的数据上翻车了，开个 issue —— 那才是这个项目真正需要的东西。**
-
-*—— 写给所有相信"记忆不该只是 top-k"的人*
+**如果它帮你挡掉了一次幻觉，就算没白写。**
+**If this saved you from one hallucinated answer, it did its job.**
 
 </div>
