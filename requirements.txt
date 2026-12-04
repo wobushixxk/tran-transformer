@@ -1,2 +1,3 @@
 torch>=2.0.0
-sentence-transformers>=2.7.0
+# >=3.0 才有 local_files_only 参数；2.x 会忽略它，导致每次启动都去请求 Hub
+sentence-transformers>=3.0.0

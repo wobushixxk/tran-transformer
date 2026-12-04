@@ -1,0 +1,45 @@
+name: self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # 模型只下一次，后续命中缓存
+      - name: Cache HuggingFace models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ runner.os }}-bge-small-zh-v1.5
+
+      # 装 CPU 版 torch：默认 PyPI 的 torch 会拖几百 MB CUDA 依赖，跑这个自测用不上
+      - name: Install dependencies (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install sentence-transformers
+
+      - name: Syntax check
+        run: python -m py_compile reranker.py
+
+      - name: Run self-test
+        env:
+          # 代码里 setdefault 的是 hf-mirror，CI 在境外直连官方源更快
+          HF_ENDPOINT: https://huggingface.co
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          TOKENIZERS_PARALLELISM: "false"
+        run: python reranker.py

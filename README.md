@@ -7,6 +7,7 @@
 ### *A dead-simple local reranker with refusal gating and stale-memory eviction*
 
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![self-test](https://github.com/wobushixxk/tran-transformer/actions/workflows/ci.yml/badge.svg)](https://github.com/wobushixxk/tran-transformer/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Training](https://img.shields.io/badge/Training-not%20required-brightgreen)]()
@@ -193,6 +194,7 @@ rk.remove("xxx")      # 物理删除
 ## 诚实的局限 / Limitations
 
 - **`reject_threshold` 是全局常量，不区分查询长度和领域。** 短 query、冷门术语容易被误拒；同领域长文本又容易被误收。生产环境建议按领域分别配阈值。
+- **拒答门控会连 `explore=True` 一起拦住。** 门控在采样之前，所以「库外问题」即使开了高温发散也只会得到空列表——发散被限制在库内。想要「跳出库外联想」，得把门控放到采样之后，但那样幻觉又回来了。这是设计上的取舍，不是 bug。
 - **同义但无关的记忆仍会互相挤占。** 语义相似度就是这个水平，指望它区分「SSL 报错」和「SSL 证书过期」这种细粒度差别不现实。
 - **`supersedes` 需要你自己判断谁替代了谁**，不会自动发现新旧关系。库大了这是体力活。
 - **效用是单机内存态。** 多进程同时写同一个 JSON 会互相覆盖，没有加锁。
